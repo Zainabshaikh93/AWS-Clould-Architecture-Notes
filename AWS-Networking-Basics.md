@@ -168,3 +168,16 @@ For a professional enterprise layout, Public Subnets are allocated from the **`1
 
 > 💡 **Instructor Tip for Students:**
 > Keep the `AWS Subnet ID` and `AWS Resource ID` column cells blank during the initial documentation. Once AWS successfully provisions the infrastructure via the console, copy the live dynamic IDs and update this table for production reference.
+
+
+
+### ❓ Why do we use 10.0.0.0/16? (Quick Student FAQ)
+ * **10.0.0.0 (The Private IP Standard):** This belongs to **Class A Private IP space** (RFC 1918). It is the global corporate standard for building safe, internal cloud networks that cannot be accessed directly from the public internet.
+ * **/16 (The Massive Scale):** This notation tells us that the network can hold up to **65,536 unique IP addresses**.
+ * **The Benefit:** It gives us a massive pool of IPs, allowing us to easily slice it down into smaller subnets (/24 blocks with 256 IPs each) for our public, application, and database tiers without ever running out of space.
+This breakdown gives them the exact technical "why" in under 10 seconds!
+
+
+### ❓ Why do we use /24 for Subnets? (Quick Student FAQ)
+ * **The Standard Size:** A /24 subnet masks the first 24 bits for the network, leaving 8 bits for host devices. This creates a standard pool of **256 unique IP addresses** per subnet (with 251 actually usable after AWS reserves its standard 5 IPs).
+ * **The Benefit:** It is the ideal size for corporate tiers (Public, App, and DB). It gives the infrastructure team enough room to scale up dozens of EC2 instances, load balancers, or containers within a single Availability Zone without wasting huge chunks of the main 10.0.0.0/16 IP pool.
