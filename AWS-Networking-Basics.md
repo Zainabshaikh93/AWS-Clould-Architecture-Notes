@@ -1,0 +1,116 @@
+
+
+## 🛠️ Section 1: AWS 3-Tier Custom VPC Creation Guide
+
+This guide walks through the exact setup using the modern **"VPC and more"** wizard on AWS.
+
+### 📐 Architectural Blueprint
+* **IPv4 CIDR Block:** `10.0.0.0/16` (Enterprise Corporate Standard)
+* **Availability Zones (AZs):** 3 (For High Availability & Multi-AZ Redundancy)
+* **Public Subnets:** 3 (For Internet-facing resources like ALBs & NAT Gateways)
+* **Private Subnets:** 3 (For secure Application and Database servers)
+* **Internet Gateway (IGW):** 1 
+* **NAT Gateway (NGW):** 1 (Deployed in 1 AZ to balance cost and lab functionality)
+
+### Step-by-Step Deployment
+
+#### Step 1: Open the VPC Wizard
+1. Log in to your AWS Management Console.
+2. In the top search bar, type **VPC** and select the VPC service.
+3. Verify you are in your preferred region (e.g., `eu-north-1`).
+4. Click the orange **`Create VPC`** button.
+
+#### Step 2: Configure VPC Base Settings
+1. Under **VPC settings**, select the radio button for **`VPC and more`**. *(This automated wizard ensures all subnets, gateways, and route tables are mapped together dynamically).*
+2. **Name tag auto-generation:** * Check the box for **`Auto-generate`**.
+   * In the text box, type your prefix: **`Main`** *(This automatically names your resources as `Main-public-subnet-1`, `Main-private-subnet-1`, etc.).*
+3. **IPv4 CIDR block:** Leave it as **`10.0.0.0/16`**.
+4. **IPv6 CIDR block:** Choose **`No IPv6 CIDR block`**.
+5. **Tenancy:** Leave it as **`Default`**.
+
+#### Step 3: Subnet & Availability Zone Layout
+1. **Number of Availability Zones (AZs):** Choose **`3`**. 
+   * Manually select 3 specific zones from the dropdown (e.g., `eu-north-1a`, `eu-north-1b`, `eu-north-1c`).
+2. **Number of Public subnets:** Choose **`3`**.
+3. **Number of Private subnets:** Choose **`3`**.
+4. **Subnet CIDR blocks:** Expand this section to verify AWS has automatically assigned clean `/24` blocks (e.g., `10.0.0.0/24`, `10.0.1.0/24`, etc.). Leave them as default.
+
+#### Step 4: NAT Gateway & DNS Options
+1. **NAT gateways ($):** Choose **`In 1 AZ`**.
+   * ⚠️ **Crucial Cost-Saving Tip:** Do **NOT** choose *1 per AZ* for normal lab practice. A single NAT Gateway is perfectly sufficient for learning and prevents unnecessary hourly billing.
+2. **VPC endpoints:** Choose **`None`** *(Keeps the resource map clean and simple).*
+3. **DNS options:**
+   * ✅ Check **`Enable DNS hostnames`** *(Required so EC2 instances receive public DNS names).*
+   * ✅ Check **`Enable DNS resolution`** *(Checked by default).*
+
+#### Step 5: Review and Build
+1. Review the dynamic **Preview / Resource Map** on the right side of the screen. Ensure your 6 subnets successfully route to their respective Route Tables, the Internet Gateway, and the NAT Gateway.
+2. Click the orange **`Create VPC`** button at the very bottom.
+3. Wait for all background tasks to display a green success checkmark.
+4. Click **`View VPC`**.
+
+---
+
+# 🧹 AWS Lab Clean-up Mind Map
+
+```
+AWS Lab Clean-up
+│
+├── 1️⃣ Delete NAT Gateway (Most Important)
+│   │
+│   ├─ VPC Dashboard → NAT Gateways
+│   ├─ Select Main-NGW
+│   ├─ Actions → Delete NAT Gateway
+│   ├─ Confirm deletion
+│   └─ Wait until status = Deleted
+│
+│   💡 Reason:
+│   NAT Gateway incurs hourly charges.
+│
+├── 2️⃣ Release Elastic IP (EIP)
+│   │
+│   ├─ VPC Dashboard → Elastic IPs
+│   ├─ Select NAT Gateway EIP
+│   ├─ Actions → Release Elastic IP
+│   └─ Confirm Release
+│
+│   💡 Reason:
+│   Unused Elastic IPs may incur charges.
+│
+├── 3️⃣ Delete Custom VPC
+│   │
+│   ├─ VPC Dashboard → Your VPCs
+│   ├─ Select Main-VPC
+│   ├─ Actions → Delete VPC
+│   ├─ Type "delete"
+│   └─ Confirm
+│
+│   💡 Result:
+│   Automatically removes:
+│   • Subnets
+│   • Route Tables
+│   • Internet Gateway
+│   • Security Groups
+│
+└── ⚠️ Important Warning
+    │
+    ├─ Delete ONLY Custom VPCs
+    ├─ Keep AWS Default VPC
+    └─ Default VPC costs $0 when no resources are running
+
+```
+
+## Quick Rule
+
+✅ Delete NAT Gateway First
+
+✅ Release Elastic IP Second
+
+✅ Delete Custom VPC Last
+
+> 📌 **Instructor Note for Students:**
+> Do **NOT** delete the **Default VPC** provided automatically by AWS. Leaving the Default VPC sitting empty in your account costs **$0.00** (completely free). Only delete the custom VPCs you build yourself for hands-on practice.
+
+```
+
+❌ Never Delete the Default VPC
