@@ -49,7 +49,7 @@ This guide walks through the exact setup using the modern **"VPC and more"** wiz
 3. Wait for all background tasks to display a green success checkmark.
 4. Click **`View VPC`**.
 
----
+---  
 
 # 🧹 AWS Lab Clean-up Mind Map
 
@@ -114,3 +114,57 @@ AWS Lab Clean-up
 ```
 
 ❌ Never Delete the Default VPC
+
+
+
+
+Example for students
+# 🌐 AWS Custom VPC Resource Mapping Architecture
+
+This section contains the official network architecture blueprint, including detailed naming conventions, subnet division, and routing rules for the 3-Tier VPC setup.
+
+---
+
+### 🌐 1. VPC & Gateways Setup
+
+| Resource Name | Type | CIDR / IP Planning | AWS Resource ID (Auto-Generated) |
+| :--- | :--- | :--- | :--- |
+| **`Main-VPC`** | Custom VPC | `10.0.0.0/16` | `vpc-` |
+| **`Main-IGW`** | Internet Gateway | Attached to Main-VPC | `igw-` |
+| **`Main-NGW`** | NAT Gateway | Deployed in Public AZ-1 | `nat-` |
+| **`Main-NGW-EIP`**| Elastic IP | Bound to Main-NGW | `eipalloc-` |
+
+---
+
+### 📍 2. Subnets Configuration (3 Availability Zones)
+
+For a professional enterprise layout, Public Subnets are allocated from the **`10.0.0.0` to `10.0.2.0`** range, and Private Subnets are allocated from the **`10.0.101.0` to `10.0.103.0`** range.
+
+#### 🌤️ Public Subnets (Internet Facing Zone)
+| Subnet Name | Availability Zone | IPv4 CIDR Block | AWS Subnet ID |
+| :--- | :--- | :--- | :--- |
+| **`Main-Pub-Subnet-01`** | `eu-north-1a` (AZ 1) | `10.0.0.0/24` | `subnet-` |
+| **`Main-Pub-Subnet-02`** | `eu-north-1b` (AZ 2) | `10.0.1.0/24` | `subnet-` |
+| **`Main-Pub-Subnet-03`** | `eu-north-1c` (AZ 3) | `10.0.2.0/24` | `subnet-` |
+
+#### 🔒 Private Subnets (Secure Infrastructure Zone)
+| Subnet Name | Availability Zone | IPv4 CIDR Block | AWS Subnet ID |
+| :--- | :--- | :--- | :--- |
+| **`Main-Pvt-Subnet-01`** | `eu-north-1a` (AZ 1) | `10.0.101.0/24` | `subnet-` |
+| **`Main-Pvt-Subnet-02`** | `eu-north-1b` (AZ 2) | `10.0.1.02.0/24` | `subnet-` |
+| **`Main-Pvt-Subnet-03`** | `eu-north-1c` (AZ 3) | `10.0.103.0/24` | `subnet-` |
+
+---
+
+### 🗺️ 3. Route Tables Routing Logic
+
+| Route Table Name | Type (`Main` Column) | Associated Subnets | Target Route (Where traffic goes) |
+| :--- | :--- | :--- | :--- |
+| **`Main-Pub-RT`** | **`No`** (Custom) | All 3 Public Subnets | `0.0.0.0/0` ➡️ **`Main-IGW`** (Internet Access) |
+| **`Main-Pvt-RT`** | **`No`** (Custom) | All 3 Private Subnets | `0.0.0.0/0` ➡️ **`Main-NGW`** (Secure Outbound) |
+| **`Main-Default-RT`**| **`Yes`** (Default) | None (Explicitly) | `Local` Only (Internal VPC traffic) |
+
+---
+
+> 💡 **Instructor Tip for Students:**
+> Keep the `AWS Subnet ID` and `AWS Resource ID` column cells blank during the initial documentation. Once AWS successfully provisions the infrastructure via the console, copy the live dynamic IDs and update this table for production reference.
